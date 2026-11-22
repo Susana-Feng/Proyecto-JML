@@ -48,45 +48,71 @@
 //@ nullable_by_default                      // Do not remove this annotation
 public class Amount{
 
+    //@ spec_public
     private int cents;
-
+    //@ spec_public
     private int euros;
- 
+
+    //@ ensures this.euros == euros;
+    //@ ensures this.cents == cents;
     public Amount(int euros, int cents){
         this.euros = euros;
         this.cents = cents;
     }
 
+
+    //@ ensures \result != null;
     public Amount negate(){
         return new Amount(-cents,-euros); 
     }
 
+    //@ requires a != null;
+    //@ ensures a != null;
     public Amount subtract(Amount a){
-        return this.add(a.negate());
+        return(a.negate());
     }
 
+    //@ requires a != null ;
+    //@ requires a.euros + euros <= Integer.MAX_VALUE;
+    //@ requires a.euros + euros >= Integer.MIN_VALUE;
+    //@ requires a.cents + cents <= Integer.MAX_VALUE;
+    //@ requires a.cents + cents >= Integer.MIN_VALUE;
+    //@ requires a.euros + euros + 1 <= Integer.MAX_VALUE; 
+    //@ requires a.euros + euros - 1 >= Integer.MIN_VALUE; 
+    //@ ensures \result != null;
     public Amount add(Amount a){
+        
         int new_euros = euros + a.euros;
         int new_cents = cents + a.cents; 
-        if (new_cents < -100) {  
+        if (new_cents < -100) {
+            //@ assert new_cents < -100;  
             new_cents = new_cents + 100;
             new_euros = new_euros - 1;
         } 
         if (new_cents > 100) {  
+            //@ assert new_cents > 100;  
             new_cents = new_cents - 100;
-            new_euros = new_euros - 1;
+            new_euros = new_euros + 1; // CAMBIO: los new_euros deben ser sumados no restados entonces antes: new_euros = new_euros - 1; VS después: new_euros = new_euros + 1;
         } 
         if (new_cents < 0 && new_euros > 0) { 
+            //@ assert new_cents < 0 &&  new_euros > 0;
             new_cents = new_cents + 100; 
             new_euros = new_euros - 1;
         } 
-        if (new_cents >= 0 && new_euros <= 0) {
+        if (new_cents > 0 && new_euros < 0) { // CAMBIO: los new_cents y new_euros no deberían poder ser cero porque sino se le puede atribuir un núm que no es entonces antes: new_cents >= 0 && new_euros <= 0 VS después: new_cents > 0 && new_euros < 0
+            //@ assert new_cents > 0 && new_euros < 0;
             new_cents = new_cents - 100; 
             new_euros = new_euros + 1;
         }
+        
+        
         return new Amount(new_euros,new_cents);
     }
 
+    //@ requires a!= null;
+    //@ also
+    //@ requires a == null;
+    //@ ensures \result == false;
     public boolean equal(Amount a) {
         if (a==null) return false;
         else return (euros == a.euros && cents == a.cents);
