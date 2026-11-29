@@ -36,7 +36,7 @@ class Bag {
         //@ maintaining 0 <= i && i <= n;
         //@ maintaining n == \old(n);
         //@ maintaining \forall int k; 0 <= k && k < i; contents[k] != elt;
-        //@ loop_modifies i;
+        //@ loop_modifies i, n, contents[*];
         //@ decreases n - i;
         for (int i = 0; i < n; i++) {   // CAMBIO: era i <= n
             //@ assert 0 <= i && i < contents.length;
