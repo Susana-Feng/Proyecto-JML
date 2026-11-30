@@ -53,20 +53,34 @@ public class Amount{
     //@ spec_public
     private int euros;
 
+    //@ public invariant -100 < cents < 100;
+    //@ public invariant euros > 0 ==> cents >= 0;
+    //@ public invariant euros < 0 ==> cents <= 0;
+
+    //@ requires -100 < cents < 100;
+    //@ requires euros > 0 ==> cents >= 0;
+    //@ requires euros < 0 ==> cents <= 0;
     //@ ensures this.euros == euros;
     //@ ensures this.cents == cents;
+    //@ pure
     public Amount(int euros, int cents){
         this.euros = euros;
         this.cents = cents;
     }
-
-
+    
+    //@ requires cents > Integer.MIN_VALUE;
+    //@ requires euros > Integer.MIN_VALUE;
     //@ ensures \result != null;
+    //@ ensures \result.euros == -euros;
+    //@ ensures \result.cents == -cents;
+    //@ pure
     public Amount negate(){
-        return new Amount(-cents,-euros); 
+        return new Amount(-euros,-cents);   // CAMBIO: el constructor de Amount especifica que primero van los euros y luego los centavos
     }
 
     //@ requires a != null;
+    //@ requires a.cents > Integer.MIN_VALUE;
+    //@ requires a.euros > Integer.MIN_VALUE;
     //@ ensures a != null;
     public Amount subtract(Amount a){
         return(a.negate());
@@ -84,13 +98,13 @@ public class Amount{
         
         int new_euros = euros + a.euros;
         int new_cents = cents + a.cents; 
-        if (new_cents < -100) {
-            //@ assert new_cents < -100;  
+        if (new_cents <= -100) {    // CAMBIO: pasa de "<" -> "<=", porque los centavos no pueden ser mayores de -100 por lo que hay que incluirlo para formatearlo
+            //@ assert new_cents <= -100;  
             new_cents = new_cents + 100;
             new_euros = new_euros - 1;
         } 
-        if (new_cents > 100) {  
-            //@ assert new_cents > 100;  
+        if (new_cents >= 100) {     // CAMBIO: pasa de ">" -> ">=", porque los centavos no pueden ser mayores de 100 por lo que hay que incluirlo para formatearlo
+            //@ assert new_cents >= 100;  
             new_cents = new_cents - 100;
             new_euros = new_euros + 1; // CAMBIO: los new_euros deben ser sumados no restados entonces antes: new_euros = new_euros - 1; VS después: new_euros = new_euros + 1;
         } 
@@ -104,7 +118,6 @@ public class Amount{
             new_cents = new_cents - 100; 
             new_euros = new_euros + 1;
         }
-        
         
         return new Amount(new_euros,new_cents);
     }
